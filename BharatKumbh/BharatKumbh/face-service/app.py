@@ -103,7 +103,7 @@ def create_app(engine=None):
         return jsonify(faces=faces, imageSize=list(size))
 
     return app
-
+    app = create_app()
 
 if __name__ == '__main__':
     engine = Engine()
