@@ -103,14 +103,19 @@ def create_app(engine=None):
         return jsonify(faces=faces, imageSize=list(size))
 
     return app
-    app = create_app()
+app = create_app()
 
 if __name__ == '__main__':
     engine = Engine()
     try:
         engine.load()
         print('Models loaded.')
-    except Exception as e:  # noqa
+    except Exception as e:
         print('WARNING: models not loaded yet:', e)
+
     port = int(os.getenv('FACE_PORT', '8001'))
-    create_app(engine).run(host='0.0.0.0', port=port, threaded=True)
+    create_app(engine).run(
+        host='0.0.0.0',
+        port=port,
+        threaded=True
+    )
