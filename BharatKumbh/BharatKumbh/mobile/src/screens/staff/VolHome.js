@@ -4,6 +4,7 @@ import { Text } from '../../components/T';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { Screen, DashHeader, Stat, Btn, Card, H2, Circle, Muted, Badge, Loading, ErrorText, useFetch } from '../../components/ui';
 import { colors } from '../../theme';
+import MissingPersons from '../../components/MissingPersons';
 
 export const TaskCard = ({ s, right }) => (
   <View style={{ flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: 14, padding: 10, marginBottom: 10, backgroundColor: '#fff', gap: 10 }}>
@@ -33,6 +34,7 @@ export default function VolHome() {
       </View>
       <ErrorText msg={stats.error} onRetry={stats.reload} />
       <Btn title="👥 Update Crowd Count" onPress={() => nav.navigate('CrowdUpdate')} style={{ marginBottom: 12 }} />
+      <MissingPersons inset={0} />
       <Card>
         <H2>My Assigned Tasks</H2>
         {mine.loading ? <Loading /> : tasks.length ? tasks.map((s) => <TaskCard key={s._id} s={s} />) : <Muted style={{ textAlign: 'center' }}>No tasks assigned yet. Accept an SOS alert to get started.</Muted>}

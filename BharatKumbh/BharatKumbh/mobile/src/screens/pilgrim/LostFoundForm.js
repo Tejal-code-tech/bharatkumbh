@@ -21,21 +21,24 @@ export default function LostFoundForm() {
   const [f, setF] = useState({ itemName: '', description: '', address: '', contactPhone: '' });
   const [date, setDate] = useState(nowDate()); const [time, setTime] = useState(nowTime());
   const [photos, setPhotos] = useState([]);
+  const [isPerson, setIsPerson] = useState(false); // lost = missing person (shown to everyone)
   const [busy, setBusy] = useState(false);
   const set = (k) => (v) => setF((p) => ({ ...p, [k]: v }));
   const { data, reload } = useFetch('/lostfound', { type, search: search || undefined });
 
   const addPhoto = (cam) => async () => { const p = await pickImage(cam, 0.6); if (p) setPhotos((x) => [...x, p].slice(0, 4)); };
+  const L = type === 'lost';
   const submit = async () => {
     if (!f.itemName.trim()) return Alert.alert('Required', type === 'lost' ? 'What is lost?' : 'What was found?');
+    if (L && isPerson && photos.length === 0) return Alert.alert('Photo needed', 'Add a clear face photo so others can recognise the person.');
     if (!/^\d{10}$/.test(f.contactPhone)) return Alert.alert('Required', 'Enter a valid 10-digit contact phone');
     setBusy(true);
     let coordinates;
     try { const p = await Location.requestForegroundPermissionsAsync(); if (p.status === 'granted') { const x = await Location.getCurrentPositionAsync({}); coordinates = { lat: x.coords.latitude, lng: x.coords.longitude }; } } catch {}
     const dt = new Date(`${date} ${time}`); 
     try {
-      await api.post('/lostfound', { ...f, type, photos, coordinates, dateTime: isNaN(dt) ? new Date() : dt });
-      Alert.alert('Submitted ✅', type === 'lost' ? 'Your lost report has been submitted.' : 'Found report submitted. Thank you!');
+      await api.post('/lostfound', { ...f, type, isPerson: L && isPerson, photos, coordinates, dateTime: isNaN(dt) ? new Date() : dt });
+      Alert.alert('Submitted ✅', type === 'lost' ? (isPerson ? 'Shown to everyone as a missing person alert.' : 'Your lost report has been submitted.') : 'Found report submitted. Thank you!');
       setF({ itemName: '', description: '', address: '', contactPhone: '' }); setPhotos([]); reload();
       if (staff) nav.goBack();
     } catch (e) { Alert.alert('Failed', errMsg(e)); }
@@ -44,7 +47,6 @@ export default function LostFoundForm() {
   const markFound = async (id) => {
     try { await api.patch(`/lostfound/${id}/match`); reload(); } catch (e) { Alert.alert('Failed', errMsg(e)); }
   };
-  const L = type === 'lost';
   return (
     <Screen header={staff ? <BackHeader title={t('lostFound')} icon="🔍" /> : <AppHeader title={t('lostFound')} />}>
       <Card>
@@ -59,7 +61,11 @@ export default function LostFoundForm() {
       </Card>
       <Card>
         <H2>{L ? 'Add Lost Details' : 'Add Found Details'}</H2>
-        <Field label={L ? 'What is lost?' : 'What was found?'} placeholder="E.g., Wallet, Person name" value={f.itemName} onChangeText={set('itemName')} />
+        {L ? (
+          <View style={{ marginBottom: 10 }}>
+            <Chips options={[{ key: 'item', label: 'Item' }, { key: 'person', label: 'Missing person' }]} value={isPerson ? 'person' : 'item'} onChange={(k) => setIsPerson(k === 'person')} />
+          </View>) : null}
+        <Field label={L ? (isPerson ? 'Person name' : 'What is lost?') : 'What was found?'} placeholder="E.g., Wallet, Person name" value={f.itemName} onChangeText={set('itemName')} />
         <Field label="Description" placeholder="Short description" value={f.description} onChangeText={set('description')} />
         <Field label={L ? 'Where lost' : 'Where found'} placeholder="Location or landmark" value={f.address} onChangeText={set('address')} />
         <Text style={{ color: colors.brown, fontWeight: '700', fontSize: 12, marginBottom: 4 }}>Date & time</Text>

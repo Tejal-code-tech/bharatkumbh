@@ -55,6 +55,8 @@ function matchFaces(queryFaces, regs, { threshold = THRESHOLD, strong = STRONG, 
   return out.sort((a, b) => b.similarity - a.similarity).slice(0, limit);
 }
 
+const unindexed = { facesIndexed: { $ne: true }, groupSelfie: { $exists: true, $nin: [null, ''] } };
+
 // Detect + store faces of one registration's group selfie
 async function indexRegistration(id) {
   const reg = await Registration.findById(id).select('groupSelfie');
@@ -65,4 +67,15 @@ async function indexRegistration(id) {
   await reg.save();
 }
 
-module.exports = { embed, cosine, matchFaces, indexRegistration, FaceServiceError, THRESHOLD, faceUrl };
+// Which registered groups contain someone who looks like these faces? (scans not-yet-scanned selfies first)
+async function suggestGroups(queryFaces, limit = 3) {
+  const pending = await Registration.find(unindexed).select('_id').limit(25);
+  for (const p of pending) {
+    try { await indexRegistration(p._id); } catch (e) { if (e.status === 503) break; }
+  }
+  const regs = await Registration.find({ facesIndexed: true, 'faces.0': { $exists: true } })
+    .select('destination groupSize entryPoint contactName contactPhone createdAt faces');
+  return matchFaces(queryFaces, regs, { limit });
+}
+
+module.exports = { embed, cosine, matchFaces, indexRegistration, suggestGroups, unindexed, FaceServiceError, THRESHOLD, faceUrl };

@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Alert, Modal, TouchableOpacity, Image } from 'react-native';
 import { Text } from '../../components/T';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Location from 'expo-location';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { Screen, AppHeader, Card, H2, Field, Btn, Chips, Muted } from '../../components/ui';
 import { useApp } from '../../context/AppContext';
 import { pickImage } from '../../media';
@@ -11,7 +11,10 @@ import { DESTINATIONS, ENTRY_POINTS } from '../../data';
 import api, { errMsg } from '../../api';
 import { colors } from '../../theme';
 
+const ENTRY_BY_CODE = { railway_station: 'Railway Station', bus_stand: 'Bus Stand', parking_area: 'Parking Area', other: 'Other' };
+
 export default function QRCheckin() {
+  const route = useRoute();
   const { t } = useApp(); const nav = useNavigation();
   const [perm, requestPerm] = useCameraPermissions();
   const [scanning, setScanning] = useState(false);
@@ -29,8 +32,18 @@ export default function QRCheckin() {
     if (!perm?.granted) { const r = await requestPerm(); if (!r.granted) return Alert.alert('Camera permission needed', 'Allow camera to scan the QR code.'); }
     setScanning(true);
   };
+  // opened from a scanned registration link (bharatkumbh://checkin?entry=railway_station): fill in the entry point
+  useEffect(() => {
+    const label = ENTRY_BY_CODE[route.params && route.params.entry];
+    if (label) { setEntryPoint(label); setQr(`Kumbhbharat Registration - ${label}`); }
+  }, [route.params && route.params.entry]);
+
   const onScan = ({ data }) => {
-    setScanning(false); setQr(data);
+    setScanning(false);
+    const m = /entry=([a-z_]+)/i.exec(String(data));
+    const label = m && ENTRY_BY_CODE[m[1].toLowerCase()];
+    if (label) { setEntryPoint(label); setQr(`Kumbhbharat Registration - ${label}`); Alert.alert('QR scanned', label); return; }
+    setQr(data);
     Alert.alert('QR scanned', `Code: ${String(data).slice(0, 60)}`);
   };
   const submit = async () => {

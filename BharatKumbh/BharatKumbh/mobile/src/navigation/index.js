@@ -30,6 +30,7 @@ import Camp from '../screens/staff/Camp';
 import Inventory from '../screens/staff/Inventory';
 import AdminHome from '../screens/staff/AdminHome';
 import CrowdUpdate from '../screens/staff/CrowdUpdate';
+import MissingPerson from '../screens/MissingPerson';
 import Volunteers from '../screens/staff/Volunteers';
 import Registrations from '../screens/staff/Registrations';
 import RegistrationDetails from '../screens/staff/RegistrationDetails';
@@ -76,6 +77,7 @@ export default function RootNavigator() {
           : user.role === 'pilgrim' ? (
             <>
               <Stack.Screen name="PilgrimTabs" component={PilgrimTabs} />
+              <Stack.Screen name="MissingPerson" component={MissingPerson} />
               <Stack.Screen name="QRCheckin" component={QRCheckin} />
               <Stack.Screen name="LostFoundForm" component={LostFoundForm} />
               <Stack.Screen name="About" component={About} />
@@ -84,6 +86,7 @@ export default function RootNavigator() {
           : user.role === 'volunteer' ? (
             <>
               <Stack.Screen name="VolTabs" component={VolTabs} />
+              <Stack.Screen name="MissingPerson" component={MissingPerson} />
               <Stack.Screen name="CrowdUpdate" component={CrowdUpdate} />
               <Stack.Screen name="RegistrationDetails" component={RegistrationDetails} />
               <Stack.Screen name="LostFoundForm" component={LostFoundForm} />
@@ -93,11 +96,13 @@ export default function RootNavigator() {
           : user.role === 'medical' ? (
             <>
               <Stack.Screen name="MedTabs" component={MedTabs} />
+              <Stack.Screen name="MissingPerson" component={MissingPerson} />
               <Stack.Screen name="Profile" component={Profile} />
             </>)
           : (
             <>
               <Stack.Screen name="AdminTabs" component={AdminTabs} />
+              <Stack.Screen name="MissingPerson" component={MissingPerson} />
               <Stack.Screen name="CrowdUpdate" component={CrowdUpdate} />
               <Stack.Screen name="RegistrationDetails" component={RegistrationDetails} />
               <Stack.Screen name="EmergencyDetails" component={EmergencyDetails} />

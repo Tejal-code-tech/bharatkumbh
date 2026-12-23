@@ -34,10 +34,10 @@ export default function LostDetails({ route }) {
         <>
           <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Circle icon="👤" size={56} bg={colors.amber} />
-            <View><Text style={{ fontSize: 18, fontWeight: '800', color: colors.brown }}>{r.type === 'found' ? 'Found' : 'Lost'} Person</Text>
+            <View><Text style={{ fontSize: 18, fontWeight: '800', color: colors.brown }}>{r.type === 'found' ? 'Found' : 'Lost'} Item</Text>
               <Text style={{ color: colors.amber, fontSize: 12 }}>Status: {r.status} • {fmtDate(r.createdAt)}</Text></View>
           </Card>
-          <Card><H2>Item Information</H2><KV k="Person Name:" v={r.itemName} /><KV k="Description:" v={r.description || '-'} /></Card>
+          <Card><H2>Item Information</H2><KV k="Item Name:" v={r.itemName} /><KV k="Description:" v={r.description || '-'} /></Card>
           <Card><H2>Location</H2><KV k="Address:" v={r.address || '-'} />
             {r.coordinates?.lat ? <KV k="Coordinates:" v={`${r.coordinates.lat.toFixed(6)}, ${r.coordinates.lng.toFixed(6)}`} /> : null}</Card>
           <Card>
@@ -58,6 +58,17 @@ export default function LostDetails({ route }) {
               </View>
             )) : <Muted>No photos</Muted>}
           </Card>
+
+          {r.sightings && r.sightings.length ? (
+            <Card>
+              <H2>Sightings ({r.sightings.length})</H2>
+              <Muted style={{ marginBottom: 6 }}>Someone uploaded a photo that matched this person.</Muted>
+              {r.sightings.map((s, i) => (
+                <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+                  {s.photo ? <Image source={{ uri: s.photo }} style={{ width: 60, height: 60, borderRadius: 8, backgroundColor: colors.soft }} /> : null}
+                  <View><Text style={{ fontWeight: '800', color: colors.brown }}>{s.matchPercent}% match</Text><Muted>{fmtDate(s.at)}</Muted></View>
+                </View>))}
+            </Card>) : null}
 
           {result ? (
             <Card>

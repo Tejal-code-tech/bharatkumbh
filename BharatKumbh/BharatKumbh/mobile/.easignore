@@ -1,0 +1,8 @@
+@"
+node_modules
+.expo
+android
+ios
+*.log
+"@ | Set-Content -Encoding ascii .easignore
+git rev-parse --show-toplevel
