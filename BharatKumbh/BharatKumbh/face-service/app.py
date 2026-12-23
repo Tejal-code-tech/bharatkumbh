@@ -25,13 +25,15 @@ class Engine:
 
     def __init__(self, detector=None, recognizer=None):
         self.detector, self.recognizer = detector, recognizer
-        self.lock = threading.Lock()  # OpenCV DNN objects are not thread-safe
+        self.lock = threading.Lock()       # OpenCV DNN objects are not thread-safe
+        self.load_lock = threading.Lock()  # only one thread may download / load the models
 
     def load(self):
-        if self.detector is None or self.recognizer is None:
-            ensure_models()
-            self.detector = cv2.FaceDetectorYN.create(YUNET, '', (320, 320), SCORE_MIN, 0.3, 5000)
-            self.recognizer = cv2.FaceRecognizerSF.create(SFACE, '')
+        with self.load_lock:
+            if self.detector is None or self.recognizer is None:
+                ensure_models()
+                self.detector = cv2.FaceDetectorYN.create(YUNET, '', (320, 320), SCORE_MIN, 0.3, 5000)
+                self.recognizer = cv2.FaceRecognizerSF.create(SFACE, '')
         return self
 
     @property
@@ -108,12 +110,21 @@ def create_app(engine=None):
     return app
 
 
-if __name__ == '__main__':
-    engine = Engine()
+# Module-level objects so that "gunicorn app:app" (Render, etc.) works as well as "py app.py"
+engine = Engine()
+app = create_app(engine)
+
+
+def _warm_up():
     try:
         engine.load()
-        print('Models loaded.')
+        print('Models loaded.', flush=True)
     except Exception as e:  # noqa
-        print('WARNING: models not loaded yet:', e)
-    port = int(os.getenv('FACE_PORT', '8001'))
-    create_app(engine).run(host='0.0.0.0', port=port, threaded=True)
+        print('WARNING: models not loaded yet:', e, flush=True)
+
+
+threading.Thread(target=_warm_up, daemon=True).start()
+
+if __name__ == '__main__':
+    port = int(os.getenv('FACE_PORT', os.getenv('PORT', '8001')))
+    app.run(host='0.0.0.0', port=port, threaded=True)
