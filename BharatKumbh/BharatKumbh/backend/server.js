@@ -10,7 +10,7 @@ app.use(cors());
 app.use(express.json({ limit: '25mb' })); // selfies / photos are sent as base64
 app.use(morgan('dev'));
 
-app.get('/', (req, res) => res.json({ ok: true, app: 'BharatKumbh API - Maha Kumbh Nashik 2027' }));
+app.get('/', (req, res) => res.json({ ok: true, app: 'BharatKumbh API - Maha Kumbh Nashik 2027', checkin: true, version: 'checkin-page-v1' }));
 app.use('/checkin', require('./routes/checkinPage')); // landing page for the registration QR
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/registrations', require('./routes/registrations'));
